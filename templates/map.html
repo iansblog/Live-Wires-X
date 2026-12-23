@@ -5,9 +5,9 @@
 {% block page_heading %}Geolocated Wires-X Nodes{% endblock %}
 
 {% block head %}
-<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
-<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster/dist/MarkerCluster.css" />
-<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster/dist/MarkerCluster.Default.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
 <style>
     #map { height: 520px; border-radius: 20px; overflow: hidden; }
 </style>
@@ -38,8 +38,8 @@
 
 {% block scripts %}
     {{ super() }}
-    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
-    <script src="https://unpkg.com/leaflet.markercluster/dist/leaflet.markercluster.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
     <script>
         var map = L.map('map').setView([33.3325, -112.06416666666667], 4);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -48,15 +48,21 @@
 
         var markers = L.markerClusterGroup();
         var bounds = L.latLngBounds();
+        // Node details are free text entered by operators, so escape them.
+        function esc(text) {
+            var div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
         var data_array = {{ data_array|tojson }};
         data_array.forEach(function(row) {
             if (row.geotag) {
                 var geotag = row.geotag.split(',').map(Number);
                 var popupContent = `
-                    <div><strong>${row.call_sign}</strong></div>
-                    <div><small>${row.dtmf_id} • ${row.country}</small></div>
-                    <div>Freq: ${row.freq}</div>
-                    <div>${row.comment}</div>
+                    <div><strong>${esc(row.call_sign)}</strong></div>
+                    <div><small>${esc(row.dtmf_id)} • ${esc(row.country)}</small></div>
+                    <div>Freq: ${esc(row.freq)}</div>
+                    <div>${esc(row.comment)}</div>
                 `;
                 var marker = L.marker(geotag).bindPopup(popupContent);
                 markers.addLayer(marker);

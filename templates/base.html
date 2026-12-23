@@ -27,13 +27,14 @@
                 <a href="{{ url_for('mapPage') }}" class="sidebar-link"><i class="fas fa-map-marker-alt"></i><span>Maps</span></a>
                 <a href="{{ url_for('dataPage') }}" class="sidebar-link"><i class="fas fa-table"></i><span>Nodes</span></a>
                 <a href="{{ url_for('jsonView') }}" target="_blank" class="sidebar-link"><i class="fas fa-file-code"></i><span>JSON</span></a>
+                <a href="{{ url_for('statusPage') }}" class="sidebar-link"><i class="fas fa-heartbeat"></i><span>Status</span></a>
                 <button id="themeToggle" class="sidebar-link theme-toggle-link" type="button">
                     <i class="fas fa-moon"></i>
                     <span>Dark Mode</span>
                 </button>
             </nav>
             <div class="sidebar-footer">
-                <span>Data from <a href="https://www.yaesu.com/jp/en/wires-x/id/active_node.php" target="_blank" rel="noopener noreferrer">yaesu.com</a></span>
+                <span>Data from <a href="https://www.yaesu.com/jp/en/wires-x/active-list/index.html" target="_blank" rel="noopener noreferrer">yaesu.com</a></span>
             </div>
         </aside>
 
@@ -52,6 +53,7 @@
                 <a href="{{ url_for('mapPage') }}" class="sidebar-link"><i class="fas fa-map-marker-alt"></i><span>Maps</span></a>
                 <a href="{{ url_for('dataPage') }}" class="sidebar-link"><i class="fas fa-table"></i><span>Nodes</span></a>
                 <a href="{{ url_for('jsonView') }}" target="_blank" class="sidebar-link"><i class="fas fa-file-code"></i><span>JSON</span></a>
+                <a href="{{ url_for('statusPage') }}" class="sidebar-link"><i class="fas fa-heartbeat"></i><span>Status</span></a>
                 <button id="themeToggleMobile" class="sidebar-link theme-toggle-link" type="button">
                     <i class="fas fa-moon"></i>
                     <span>Dark Mode</span>
@@ -66,7 +68,7 @@
 
         <footer class="app-footer">
             <span>© 2026 Live Wires-X Nodes</span>
-            <span>Data from <a href="https://www.yaesu.com/jp/en/wires-x/id/active_node.php" target="_blank">yaesu.com</a></span>
+            <span>Data from <a href="https://www.yaesu.com/jp/en/wires-x/active-list/index.html" target="_blank">yaesu.com</a></span>
         </footer>
     </div>
 

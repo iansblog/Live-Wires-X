@@ -82,7 +82,8 @@
             uniqueCountries.sort();
             var select = $('<select id="countryFilter" class="form-control mb-3"><option value="">All Countries</option></select>');
             uniqueCountries.forEach(function(country) {
-                select.append('<option value="' + country + '">' + country + '</option>');
+                var name = $('<div>').html(country).text();
+                select.append($('<option>').val(name).text(name));
             });
             $(select).insertBefore('#nodesTable');
 
