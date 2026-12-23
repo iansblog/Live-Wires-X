@@ -6,7 +6,7 @@ import requests
 import sqlite3
 import time
 import xml.etree.ElementTree as ET
-from datetime import datetime
+from datetime import datetime, timezone
 
 app = Flask(__name__)
 
@@ -227,9 +227,8 @@ def mapPage():
     data_array, historyFileMessage = fetch_dataDB()
     return render_template('map.html', data_array=data_array, historyFileMessage=historyFileMessage)
 
-@app.route('/status')
-def statusPage():
-    # Refreshes first if one is due, so the page reports the current state.
+def get_status():
+    # Refreshes first if one is due, so this reports the current state.
     data_array, historyFileMessage = fetch_dataDB()
     conn = open_db()
     try:
@@ -238,20 +237,52 @@ def statusPage():
         log = load_fetch_log(cursor)
     finally:
         conn.close()
-    for entry in log:
+    return {
+        'historyFileMessage': historyFileMessage,
+        'node_count': len(data_array),
+        'error': log[0]['error'] if log else None,
+        'last_success': last_success,
+        'log': log,
+    }
+
+@app.route('/status')
+def statusPage():
+    status = get_status()
+    last_success = status['last_success']
+    status['log'] = status['log'][:20]
+    for entry in status['log']:
         entry['age'] = format_age(minutes_since(entry['fetched_at']))
     return render_template(
         'status.html',
-        historyFileMessage=historyFileMessage,
-        node_count=len(data_array),
-        error=log[0]['error'] if log else None,
-        last_success=last_success,
+        **status,
         last_success_age=format_age(minutes_since(last_success)) if last_success else None,
-        log=log[:20],
         source_url=SOURCE_URL,
         refresh_minutes=REFRESH_MINUTES,
         retry_minutes=RETRY_MINUTES,
     )
+
+def to_utc(timestamp):
+    """Stored times are server-local; give monitors an unambiguous UTC time."""
+    if not timestamp:
+        return None
+    return datetime.fromisoformat(timestamp).astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+@app.route('/status.json')
+def statusJson():
+    """For uptime monitors: HTTP 200 when fetching works, 503 when it is failing."""
+    status = get_status()
+    last_success, log = status['last_success'], status['log']
+    response = jsonify({
+        'status': 'failing' if status['error'] else 'ok',
+        'error': status['error'],
+        'node_count': status['node_count'],
+        'last_success': to_utc(last_success),
+        'data_age_minutes': int(minutes_since(last_success)) if last_success else None,
+        'last_attempt': to_utc(log[0]['fetched_at']) if log else None,
+    })
+    response.status_code = 503 if status['error'] else 200
+    response.headers['Cache-Control'] = 'no-store'
+    return response
 
 @app.route('/jsonView')
 def jsonView():

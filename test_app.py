@@ -165,6 +165,34 @@ class CacheTests(unittest.TestCase):
         self.assertIn("HTTP 404 Not Found", page)
         self.assertIn("61 days", page)
 
+    def status_json(self, html, error=None):
+        with mock.patch.object(wires, 'fetch_remote_html', return_value=(html, error)):
+            return wires.app.test_client().get('/status.json')
+
+    def test_status_json_when_working(self):
+        response = self.status_json(xml_page())
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json['status'], 'ok')
+        self.assertIsNone(response.json['error'])
+        self.assertEqual(response.json['node_count'], 1)
+        self.assertEqual(response.json['data_age_minutes'], 0)
+        self.assertRegex(response.json['last_success'], r'^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$')
+
+    def test_status_json_when_failing(self):
+        self.seed(88688)
+        with self.assertLogs(wires.app.logger, 'WARNING'):
+            response = self.status_json(None, "yaesu.com returned HTTP 404 Not Found")
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json['status'], 'failing')
+        self.assertIn('404', response.json['error'])
+        self.assertEqual(response.json['data_age_minutes'], 88688)
+
+    def test_status_json_with_no_data_at_all(self):
+        with self.assertLogs(wires.app.logger, 'WARNING'):
+            response = self.status_json(None, "down")
+        self.assertEqual(response.status_code, 503)
+        self.assertIsNone(response.json['last_success'])
+
     def test_status_page_with_no_data_at_all(self):
         with self.assertLogs(wires.app.logger, 'WARNING'):
             self.assertIn("Never", self.status(None, "down"))
