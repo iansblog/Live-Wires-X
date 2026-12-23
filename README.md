@@ -38,8 +38,9 @@ This site provides live data on active WiresX nodes, including maps and data tab
 - Home The main page of the site, providing an overview and introduction.
 - Maps A page displaying a map with pins representing active WiresX nodes.
 - Nodes A data table listing all active WiresX nodes with relevant details.
-- Status Shows whether the last fetch from yaesu.com worked, the reason if it failed, and recent attempts.
 - JSON A link to view the data in JSON format, you could build a solution using this data.
+
+There is also a status page at `/status`, which is not in the navigation bar. It shows whether the last fetch from yaesu.com worked, the reason if it failed, and recent attempts. For monitoring tools, `/status.json` gives the same as JSON, with HTTP 200 when fetching works and 503 when it is failing.
 
 ### This project used the following components.
 

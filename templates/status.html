@@ -35,6 +35,7 @@
         <p>Data is refreshed when a page is opened and the saved copy is at least {{ refresh_minutes }} minutes old.</p>
     {% endif %}
     <p>Source: <a href="{{ source_url }}" target="_blank" rel="noopener noreferrer">{{ source_url }}</a></p>
+    <p>For monitoring tools: <a href="{{ url_for('statusJson') }}">{{ url_for('statusJson') }}</a></p>
 </section>
 
 <div class="table-responsive">
