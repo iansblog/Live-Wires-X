@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Live Wires-X - Status{% endblock %}
+{% block header_prefix %}Data fetch status{% endblock %}
+
+{% block content %}
+<div class="hero-grid">
+    <div class="metric-card">
+        <p class="metric-label">Fetch from yaesu.com</p>
+        {% if error %}
+            <p class="metric-value text-danger"><i class="fas fa-times-circle"></i> Failing</p>
+        {% else %}
+            <p class="metric-value text-success"><i class="fas fa-check-circle"></i> Working</p>
+        {% endif %}
+    </div>
+    <div class="metric-card">
+        <p class="metric-label">Last successful fetch</p>
+        <p class="metric-value">{% if last_success %}{{ last_success_age }} ago{% else %}Never{% endif %}</p>
+        {% if last_success %}<small>{{ last_success[:19] }} (server time)</small>{% endif %}
+    </div>
+    <div class="metric-card">
+        <p class="metric-label">Nodes being shown</p>
+        <p class="metric-value">{{ node_count }}</p>
+    </div>
+</div>
+
+<section class="card-panel">
+    {% if error %}
+        <h2>What's wrong</h2>
+        <p><strong>{{ error }}</strong></p>
+        <p>{% if last_success %}The site is showing the last good data.{% else %}There is no saved data to show.{% endif %}
+           It retries when a page is opened, at most every {{ retry_minutes }} minutes.</p>
+    {% else %}
+        <h2>No problems found</h2>
+        <p>Data is refreshed when a page is opened and the saved copy is at least {{ refresh_minutes }} minutes old.</p>
+    {% endif %}
+    <p>Source: <a href="{{ source_url }}" target="_blank" rel="noopener noreferrer">{{ source_url }}</a></p>
+</section>
+
+<div class="table-responsive">
+    <h2>Recent attempts</h2>
+    <table class="table">
+        <thead>
+            <tr><th>Time (server)</th><th>Result</th><th>Nodes</th><th>Took</th></tr>
+        </thead>
+        <tbody>
+            {% for entry in log %}
+                <tr>
+                    <td>{{ entry.fetched_at[:19] }} <small>({{ entry.age }} ago)</small></td>
+                    <td>{% if entry.error %}<span class="text-danger">{{ entry.error }}</span>{% else %}<span class="text-success">OK</span>{% endif %}</td>
+                    <td>{{ entry.node_count }}</td>
+                    <td>{{ '%.1f'|format(entry.seconds) }}s</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="4">No attempts recorded yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
